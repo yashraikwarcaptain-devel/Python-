@@ -1,0 +1,11 @@
+print("write 3 markss for list \n")
+marks =[]
+f1=int(input("enter name of a marks  "))
+marks.append(f1)
+f2=int(input("enter name of a marks  "))
+marks.append(f2)
+f3=int(input("enter name of a marks  "))
+marks.append(f3)
+print(marks)
+marks.sort()
+print(marks)
