@@ -1,0 +1,247 @@
+{% extends "index.html" %}
+
+{% block title %}Universal Converter | PythonCalc{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-control, .form-select {
+        background-color: rgba(6, 11, 25, 0.75) !important;
+        border: 1px solid rgba(148, 163, 184, 0.25) !important;
+        color: #f8fafc !important;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--cyan-glow) !important;
+        box-shadow: 0 0 0 0.2rem rgba(0, 240, 255, 0.18) !important;
+    }
+
+    .cat-btn {
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(0, 240, 255, 0.2);
+        color: #94a3b8;
+        border-radius: 50px;
+        padding: 0.55rem 1.2rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+    }
+
+    .cat-btn:hover, .cat-btn.active {
+        background: rgba(0, 240, 255, 0.15);
+        border-color: var(--cyan-glow);
+        color: #00f0ff;
+        box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+    }
+
+    .result-box {
+        background: rgba(3, 7, 18, 0.85);
+        border: 1px solid rgba(0, 240, 255, 0.32);
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+    <span class="font-mono text-info small text-uppercase">// Multi-Domain Unit &amp; Currency Engine</span>
+    <h1 class="display-5 fw-bold mt-1 mb-2">
+        Universal <span class="text-gradient">Converter</span>
+    </h1>
+    <p class="text-secondary">Instant conversions processed by your Python backend.</p>
+</div>
+
+<!-- Category Selector Pills -->
+<div class="d-flex flex-wrap justify-content-center gap-2 mb-4" id="category-tabs">
+    <button type="button" class="cat-btn active" onclick="selectCategory('currency', this)">
+        <i class="bi bi-currency-exchange me-1"></i> Currency
+    </button>
+    <button type="button" class="cat-btn" onclick="selectCategory('time', this)">
+        <i class="bi bi-clock me-1"></i> Time
+    </button>
+    <button type="button" class="cat-btn" onclick="selectCategory('weight', this)">
+        <i class="bi bi-box-seam me-1"></i> Weight
+    </button>
+    <button type="button" class="cat-btn" onclick="selectCategory('temperature', this)">
+        <i class="bi bi-thermometer-half me-1"></i> Temperature
+    </button>
+    <button type="button" class="cat-btn" onclick="selectCategory('length', this)">
+        <i class="bi bi-rulers me-1"></i> Length
+    </button>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="glass-card p-4 p-md-5">
+            <!-- Input Value -->
+            <div class="mb-4">
+                <label for="input-val" class="form-label font-mono small text-secondary">AMOUNT / VALUE</label>
+                <input type="number" step="any" id="input-val" class="form-control form-control-lg"
+                       placeholder="Enter value (e.g. 100)" value="1" oninput="runConversion()">
+            </div>
+
+            <!-- From / Swap / To Row -->
+            <div class="row g-3 align-items-end mb-4">
+                <div class="col-md-5">
+                    <label for="from-unit" class="form-label font-mono small text-secondary">FROM</label>
+                    <select id="from-unit" class="form-select" onchange="runConversion()"></select>
+                </div>
+
+                <div class="col-md-2 text-center">
+                    <button type="button" onclick="swapUnits()" class="btn btn-outline-info rounded-circle p-2"
+                            style="width: 46px; height: 46px;" title="Swap Units">
+                        <i class="bi bi-arrow-left-right"></i>
+                    </button>
+                </div>
+
+                <div class="col-md-5">
+                    <label for="to-unit" class="form-label font-mono small text-secondary">TO</label>
+                    <select id="to-unit" class="form-select" onchange="runConversion()"></select>
+                </div>
+            </div>
+
+            <!-- Output Box -->
+            <div class="result-box d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <small id="conversion-summary" class="font-mono text-secondary d-block mb-1">RESULT</small>
+                    <div id="converted-output" class="display-6 fw-bold font-mono text-info">--</div>
+                </div>
+                <button type="button" onclick="copyConverted()" class="btn btn-outline-info btn-sm rounded-3" title="Copy">
+                    <i class="bi bi-clipboard"></i>
+                </button>
+            </div>
+
+            <button type="button" onclick="runConversion()" class="btn btn-cyber w-100 py-3 fs-6">
+                <i class="bi bi-arrow-repeat me-2"></i>Convert Now
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const UNIT_MAP = {
+        currency: [
+            ["USD", "USD — US Dollar ($)"],
+            ["INR", "INR — Indian Rupee (₹)"],
+            ["EUR", "EUR — Euro (€)"],
+            ["GBP", "GBP — British Pound (£)"],
+            ["JPY", "JPY — Japanese Yen (¥)"],
+            ["AED", "AED — UAE Dirham"],
+            ["CAD", "CAD — Canadian Dollar"],
+            ["AUD", "AUD — Australian Dollar"]
+        ],
+        time: [
+            ["ms", "Milliseconds (ms)"],
+            ["sec", "Seconds (s)"],
+            ["min", "Minutes (min)"],
+            ["hr", "Hours (hr)"],
+            ["day", "Days"],
+            ["week", "Weeks"],
+            ["year", "Years (365d)"]
+        ],
+        weight: [
+            ["mg", "Milligrams (mg)"],
+            ["g", "Grams (g)"],
+            ["kg", "Kilograms (kg)"],
+            ["ton", "Metric Tons (t)"],
+            ["oz", "Ounces (oz)"],
+            ["lb", "Pounds (lb)"]
+        ],
+        temperature: [
+            ["C", "Celsius (°C)"],
+            ["F", "Fahrenheit (°F)"],
+            ["K", "Kelvin (K)"]
+        ],
+        length: [
+            ["mm", "Millimeters (mm)"],
+            ["cm", "Centimeters (cm)"],
+            ["m", "Meters (m)"],
+            ["km", "Kilometers (km)"],
+            ["in", "Inches (in)"],
+            ["ft", "Feet (ft)"],
+            ["yd", "Yards (yd)"],
+            ["mi", "Miles (mi)"]
+        ]
+    };
+
+    let currentCategory = "currency";
+
+    function selectCategory(category, btnEl) {
+        currentCategory = category;
+
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        if (btnEl) btnEl.classList.add("active");
+
+        const fromSelect = document.getElementById("from-unit");
+        const toSelect = document.getElementById("to-unit");
+        const units = UNIT_MAP[category];
+
+        fromSelect.innerHTML = units.map(([val, label]) => `<option value="${val}">${label}</option>`).join("");
+        toSelect.innerHTML = units.map(([val, label]) => `<option value="${val}">${label}</option>`).join("");
+
+        // Default second dropdown to a different unit
+        if (units.length > 1) {
+            toSelect.selectedIndex = 1;
+        }
+
+        runConversion();
+    }
+
+    function swapUnits() {
+        const fromSelect = document.getElementById("from-unit");
+        const toSelect = document.getElementById("to-unit");
+        const temp = fromSelect.value;
+        fromSelect.value = toSelect.value;
+        toSelect.value = temp;
+        runConversion();
+    }
+
+    async function runConversion() {
+        const val = document.getElementById("input-val").value;
+        const fromUnit = document.getElementById("from-unit").value;
+        const toUnit = document.getElementById("to-unit").value;
+        const outputEl = document.getElementById("converted-output");
+        const summaryEl = document.getElementById("conversion-summary");
+
+        if (val === "") {
+            outputEl.innerText = "--";
+            summaryEl.innerText = "ENTER A VALUE";
+            return;
+        }
+
+        const response = await fetch("/api/convert/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            body: JSON.stringify({
+                category: currentCategory,
+                value: val,
+                from_unit: fromUnit,
+                to_unit: toUnit
+            })
+        });
+
+        const data = await response.json();
+        summaryEl.innerText = `${val} ${fromUnit} =`;
+        outputEl.innerText = `${data.result} ${toUnit}`;
+    }
+
+    function copyConverted() {
+        const text = document.getElementById("converted-output").innerText;
+        navigator.clipboard.writeText(text);
+    }
+
+    // Initialize default category on load
+    document.addEventListener("DOMContentLoaded", () => {
+        selectCategory("currency", document.querySelector(".cat-btn.active"));
+    });
+    
+</script>
+{% endblock %}

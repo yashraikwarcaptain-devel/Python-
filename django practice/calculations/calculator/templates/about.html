@@ -1,0 +1,36 @@
+{% extends "index.html" %}
+{% block title %}About | PythonCalc{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="glass-card p-4 p-md-5">
+            <span class="font-mono text-info small text-uppercase">// System Architecture</span>
+            <h1 class="display-6 fw-bold mt-1 mb-3">About <span class="text-gradient">PythonCalc</span></h1>
+            <p class="text-secondary mb-4">
+                PythonCalc is a full-stack computation workstation built on a clean 3-layer Django MVT architecture, separating UI templates from pure Python calculation engines.
+            </p>
+            <div class="row g-3 font-mono small">
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 border border-info border-opacity-25 bg-dark bg-opacity-50">
+                        <div class="text-info fw-bold mb-1">01. Frontend</div>
+                        <div class="text-secondary">Bootstrap 5.3 Dark Glass UI + Async Fetch API</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 border border-info border-opacity-25 bg-dark bg-opacity-50">
+                        <div class="text-info fw-bold mb-1">02. Bridge</div>
+                        <div class="text-secondary">Django 6.1 Views &amp; JSON Endpoints</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 border border-info border-opacity-25 bg-dark bg-opacity-50">
+                        <div class="text-info fw-bold mb-1">03. Compute</div>
+                        <div class="text-secondary">Python 3.13 <code>ast</code> &amp; <code>math</code> Logic</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
